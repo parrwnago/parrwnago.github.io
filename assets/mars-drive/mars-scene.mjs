@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.mjs';
-import { WHEEL_RADIUS, createJointPose, advanceShaft, advanceShells, createWheelAssembly } from './wheel-assembly.mjs';
+import { WHEEL_RADIUS, createJointPose, advanceShaft, advanceShells, createWheelAssembly } from './wheel-assembly.mjs?v=ba70afe';
 
 const GRID = 241;
 const YARD_SIZE = 47;
