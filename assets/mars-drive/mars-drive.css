@@ -1,0 +1,215 @@
+.mars-page {
+  --console: #141b20;
+  --console-border: #313e44;
+  --console-ink: #f7f4ee;
+  --console-muted: #abb9bb;
+}
+
+.mars-page .breadcrumb { margin-top: 26px; }
+.mars-head { padding: 24px 0 28px; }
+.mars-head h1 { margin-top: 0; }
+.mars-head .case-intro { max-width: 660px; margin-top: 13px; }
+
+.mars-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(242px, 284px);
+  min-height: 475px;
+  overflow: hidden;
+  color: var(--console-ink);
+  background: var(--console);
+  border: 1px solid var(--console-border);
+  border-radius: 10px;
+}
+
+.mars-viewport { position: relative; min-width: 0; min-height: 470px; margin: 0; }
+.mars-scene, .mars-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mars-scene { background: #ab6748; }
+.mars-fallback { object-fit: contain; padding: 35px; background: #2c2422; }
+.mars-console [hidden] { display: none; }
+
+.mars-scene-overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.mars-status, .mars-map {
+  background: #131816df;
+  border: 1px solid #f4e5d647;
+  border-radius: 5px;
+  color: #fff3e7;
+}
+
+.mars-status {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  max-width: 225px;
+}
+
+.mars-status::before {
+  content: '';
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #87dfbb;
+}
+
+.mars-status[data-state='blocked']::before,
+.mars-status[data-state='unavailable']::before { background: #efab79; }
+.mars-status[data-state='loading']::before { background: #e4dfd4; }
+
+.mars-map { padding: 5px; }
+.mars-map canvas { width: 88px; }
+.mars-map figcaption { margin: 3px 0 0; text-align: center; color: #fff3e7; font-size: 10px; }
+
+.mars-panel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 23px 22px 22px;
+  border-left: 1px solid var(--console-border);
+}
+
+.mars-panel h2 { font-family: var(--sans); font-size: 17px; font-weight: 600; }
+.mars-instructions { color: var(--console-muted); font-size: 13px; line-height: 1.55; }
+.mars-instructions kbd { color: var(--console-ink); font: inherit; font-weight: 600; }
+
+.mars-pad {
+  --stick-x: 0%;
+  --stick-y: 0%;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 206px);
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  background:
+    radial-gradient(circle, #9eb7b390 1.3px, transparent 1.5px) 0 0 / 20% 20%,
+    linear-gradient(90deg, transparent calc(50% - .5px), #72938b50 calc(50% - .5px), #72938b50 calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(0deg, transparent calc(50% - .5px), #72938b50 calc(50% - .5px), #72938b50 calc(50% + .5px), transparent calc(50% + .5px)),
+    #19252a;
+  border: 1px solid #516663;
+  border-radius: 8px;
+  cursor: grab;
+}
+.mars-pad[aria-disabled='true'] { opacity: .52; cursor: default; }
+.mars-pad:not([data-direction='center']) { cursor: grabbing; }
+.mars-pad:focus-visible, .mars-tools button:focus-visible { outline: 3px solid #9eefd1; outline-offset: 3px; }
+
+.mars-pad-ring {
+  position: absolute;
+  inset: 10%;
+  border: 1px solid #86aca246;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mars-pad-direction {
+  position: absolute;
+  z-index: 0;
+  color: #afc3bc;
+  font: 11px/1 var(--mono);
+  pointer-events: none;
+}
+.mars-north { top: 4px; left: 50%; transform: translateX(-50%); }
+.mars-east { right: 5px; top: 50%; transform: translateY(-50%); }
+.mars-south { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.mars-west { left: 5px; top: 50%; transform: translateY(-50%); }
+
+.mars-stick {
+  position: absolute;
+  left: calc(50% + var(--stick-x));
+  top: calc(50% + var(--stick-y));
+  z-index: 1;
+  width: 33px;
+  height: 33px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, #a3ebd1 0 2px, #1f473f 3px 100%);
+  border: 1px solid #b0f8db;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #182723a0, 0 0 16px #9eefd150;
+}
+.mars-pad[data-direction='center'] .mars-stick { transition: top .145s ease-out, left .145s ease-out; }
+
+.mars-tools {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+.mars-tools button {
+  flex: 1;
+  min-height: 42px;
+  color: var(--console-ink);
+  background: #213035;
+  border: 1px solid #486066;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.mars-tools button:hover, .mars-tools button[aria-pressed='true'] { background: #304748; border-color: #6eab99; }
+.mars-tools button:disabled { opacity: .55; cursor: default; }
+
+.mars-readout {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 5px;
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--console-border);
+}
+.mars-readout dt { color: var(--console-muted); font-size: 11px; line-height: 1.2; }
+.mars-readout dd { margin: 0; font: 13px/1.5 var(--mono); }
+.mars-readout .mars-contact { grid-column: 1 / -1; }
+
+.mars-context { max-width: 810px; margin: 18px 0 35px; font-size: 13px; color: var(--muted); }
+.mars-context p + p { margin-top: 8px; }
+.mars-noscript { padding: .65rem; }
+.mars-footer .footer-inner { padding-block: 19px; }
+
+@media (max-width: 780px) {
+  .mars-console { grid-template-columns: minmax(0, 1fr); }
+  .mars-panel {
+    grid-template-columns: 1fr minmax(130px, 206px);
+    align-items: start;
+    border-top: 1px solid var(--console-border);
+    border-left: 0;
+  }
+  .mars-pad { grid-column: 2; grid-row: 1 / span 4; }
+  .mars-panel h2, .mars-instructions, .mars-tools, .mars-readout { grid-column: 1; }
+  .mars-viewport { min-height: 0; aspect-ratio: 1.72; }
+}
+
+@media (max-width: 445px) {
+  .mars-page { width: calc(100% - 24px); }
+  .mars-head { padding-block: 17px 18px; }
+  .mars-head h1 { font-size: 34px; }
+  .mars-head .case-intro { font-size: 15px; }
+  .mars-viewport { aspect-ratio: 1.47; }
+  .mars-panel { grid-template-columns: minmax(0, 1fr) minmax(103px, 132px); padding: 13px; gap: 7px 11px; }
+  .mars-panel h2 { font-size: 14px; }
+  .mars-instructions { font-size: 11px; }
+  .mars-tools { flex-wrap: wrap; }
+  .mars-tools button { min-height: 36px; }
+  .mars-map canvas { width: 61px; }
+  .mars-scene-overlay { padding: 8px; gap: 8px; }
+  .mars-stick { width: 26px; height: 26px; }
+  .mars-readout { gap: 4px 3px; padding-top: 7px; }
+  .mars-readout dd { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mars-pad[data-direction='center'] .mars-stick { transition: none; }
+}
