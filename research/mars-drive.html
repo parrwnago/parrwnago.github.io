@@ -51,12 +51,41 @@
       <div class="mars-tools">
         <button type="button" id="drive-reset" disabled>Reset position</button>
         <button type="button" id="drive-view" aria-pressed="false" disabled>Overhead view</button>
+        <button type="button" id="drive-inspect" aria-controls="joint-controls" aria-pressed="false" disabled>Inspect joints</button>
       </div>
       <dl class="mars-readout" aria-label="Drive telemetry">
         <div><dt>Speed</dt><dd id="drive-speed">—</dd></div>
         <div><dt>Distance</dt><dd id="drive-distance">—</dd></div>
         <div class="mars-contact"><dt>Modeled contact</dt><dd id="drive-contact">—</dd></div>
       </dl>
+      <section class="mars-joints" id="joint-controls" aria-labelledby="joints-heading" hidden>
+        <h2 id="joints-heading">Wheel joints</h2>
+        <p class="mars-joints-help">The <span class="mars-axis-shaft">bronze common shaft</span> runs between the fork bearings. Each hemisphere rotates independently around the shared axis shown in <span class="mars-axis-shell">cyan</span>.</p>
+        <div class="mars-joint-sliders">
+          <div class="mars-joint mars-joint-shaft">
+            <div class="mars-joint-label">
+              <label for="shaft-angle">Common shaft</label>
+              <output for="shaft-angle" id="shaft-value" aria-live="off">24°</output>
+            </div>
+            <input type="range" id="shaft-angle" min="-180" max="180" step="1" value="24">
+          </div>
+          <div class="mars-joint">
+            <div class="mars-joint-label">
+              <label for="shell-a-angle">Hemisphere A</label>
+              <output for="shell-a-angle" id="shell-a-value" aria-live="off">0°</output>
+            </div>
+            <input type="range" id="shell-a-angle" min="-180" max="180" step="1" value="0">
+          </div>
+          <div class="mars-joint">
+            <div class="mars-joint-label">
+              <label for="shell-b-angle">Hemisphere B</label>
+              <output for="shell-b-angle" id="shell-b-value" aria-live="off">0°</output>
+            </div>
+            <input type="range" id="shell-b-angle" min="-180" max="180" step="1" value="0">
+          </div>
+        </div>
+        <a class="mars-joints-source" href="https://github.com/parrwnago/active-spherical-wheel/blob/6a77e73836cc18e11b989b1f14ef311fe43c138e/generated/model.urdf#L595-L618">Wheel joint definitions (URDF) ↗</a>
+      </section>
     </section>
   </div>
   <div class="mars-context">

@@ -1,9 +1,9 @@
 import * as THREE from './vendor/three.mjs';
+import { WHEEL_RADIUS, createJointPose, advanceShaft, advanceShells, createWheelAssembly } from './wheel-assembly.mjs';
 
 const GRID = 241;
 const YARD_SIZE = 47;
 const HALF = YARD_SIZE / 2;
-const WHEEL_RADIUS = 0.12;
 const MAX_DRIVE_AREA = 22;
 const ROCK_SPACE = 0.19;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -170,62 +170,6 @@ function addRocks(scene, heightAt) {
   return obstacles;
 }
 
-function makeWheel(scene, positiveShell, negativeShell) {
-  const location = new THREE.Group();
-  scene.add(location);
-  const spin = new THREE.Group();
-  const platform = new THREE.Group();
-  location.add(spin, platform);
-  const steel = new THREE.MeshStandardMaterial({ color: '#afb9b6', metalness: .3, roughness: .43 });
-  const dark = new THREE.MeshStandardMaterial({ color: '#20252c', metalness: .16, roughness: .74 });
-  const belt = new THREE.MeshStandardMaterial({ color: '#a5a099', roughness: .83 });
-  const accent = new THREE.MeshStandardMaterial({ color: '#d88d54', roughness: .55 });
-  const blue = color => new THREE.MeshStandardMaterial({ color, roughness: .37, metalness: .16, side: THREE.DoubleSide });
-  spin.add(new THREE.Mesh(positiveShell, blue('#387ea5')), new THREE.Mesh(negativeShell, blue('#30698e')));
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.042, .042, .223, 20), dark);
-  hub.rotation.z = Math.PI / 2;
-  spin.add(hub);
-
-  for (const side of [-1, 1]) {
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(.119, 24, 8, 0, Math.PI * 2, 0, .28), belt);
-    cap.rotation.z = -side * Math.PI / 2;
-    spin.add(cap);
-    for (const angle of [.11, .20, .27]) {
-      const rib = new THREE.Mesh(new THREE.TorusGeometry(.119 * Math.sin(angle), .00185, 6, 24), dark);
-      rib.rotation.y = Math.PI / 2;
-      rib.position.x = side * .119 * Math.cos(angle);
-      spin.add(rib);
-    }
-  }
-
-  const box = (size, position, material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
-    mesh.position.set(...position);
-    platform.add(mesh);
-    return mesh;
-  };
-  for (const side of [-1, 1]) {
-    const mount = box([.019, .187, .041], [side * .139, .083, 0], steel);
-    mount.rotation.z = side * .14;
-    const bearing = new THREE.Mesh(new THREE.CylinderGeometry(.028, .029, .018, 20), dark);
-    bearing.rotation.z = Math.PI / 2;
-    bearing.position.set(side * .154, 0, 0);
-    platform.add(bearing);
-    const fastener = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .022, 8), accent);
-    fastener.rotation.z = Math.PI / 2;
-    fastener.position.set(side * .161, 0, 0);
-    platform.add(fastener);
-  }
-  box([.343, .022, .189], [0, .183, 0], steel);
-  box([.296, .028, .149], [0, .203, 0], dark);
-  box([.204, .007, .11], [0, .221, 0], steel);
-  for (const side of [-1, 1]) {
-    box([.046, .01, .109], [side * .123, .224, 0], accent);
-  }
-  return { location, spin, platform };
-}
-
 function makeShadow(scene) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
@@ -311,17 +255,14 @@ export async function createMarsScene(canvas, mapCanvas) {
   const heightAt = makeHeightModel(terrain);
   addTerrain(scene, renderer, heightAt);
   const obstacles = addRocks(scene, heightAt);
-  const wheel = makeWheel(scene, readShell(positive), readShell(negative));
+  const wheel = createWheelAssembly(scene, readShell(positive), readShell(negative));
   const shadow = makeShadow(scene);
   const updateMap = makeMap(mapCanvas, heightAt);
   const target = new THREE.Vector3();
   const follow = new THREE.Vector3();
-  const wheelAxis = new THREE.Vector3();
   const groundNormal = new THREE.Vector3();
-  const localContact = new THREE.Vector3();
-  const stepRotation = new THREE.Quaternion();
-  const inverse = new THREE.Quaternion();
-  const initialRoll = new THREE.Euler(-.27, -1.2, 0);
+  let drivePose = createJointPose();
+  let inspection = null;
   let lastX = SPAWN.x;
   let lastZ = SPAWN.z;
   let overhead = false;
@@ -344,17 +285,12 @@ export async function createMarsScene(canvas, mapCanvas) {
     const { x, z } = state;
     const dx = x - lastX;
     const dz = z - lastZ;
-    const travelled = Math.hypot(dx, dz);
     lastX = x;
     lastZ = z;
-    if (travelled > 1e-6) {
-      wheelAxis.set(dz, 0, -dx).multiplyScalar(1 / travelled);
-      stepRotation.setFromAxisAngle(wheelAxis, travelled / WHEEL_RADIUS);
-      wheel.spin.quaternion.premultiply(stepRotation).normalize();
-    }
     const y = heightAt(x, z);
     wheel.location.position.set(x, y + WHEEL_RADIUS, z);
-    wheel.platform.rotation.set(state.leanZ, -state.heading, -state.leanX, 'ZXY');
+    wheel.fork.rotation.set(inspection ? 0 : state.leanZ, 0, inspection ? 0 : -state.leanX, 'ZXY');
+
     const sample = .08;
     groundNormal.set(
       heightAt(x - sample, z) - heightAt(x + sample, z),
@@ -363,18 +299,22 @@ export async function createMarsScene(canvas, mapCanvas) {
     ).normalize();
     shadow.position.set(x + .02, y + .014, z + .025);
     shadow.quaternion.setFromUnitVectors(UP, groundNormal);
-    inverse.copy(wheel.spin.quaternion).invert();
-    localContact.copy(groundNormal).negate().applyQuaternion(inverse);
-    const contactX = Math.abs(localContact.x);
-    const side = localContact.x >= 0 ? 'A' : 'B';
-    const contact = contactX > .961 ? 'Belt ' + side : contactX > .082 ? 'Shell ' + side : 'Shell rims';
 
-    const far = overhead ? 3.15 : 1.36;
-    const lift = overhead ? 3.15 : .61;
-    follow.set(x, Math.max(y + lift, heightAt(x, z + far) + .28), z + far);
+    if (!inspection) advanceShaft(drivePose, dz);
+    wheel.applyPose(inspection ?? drivePose);
+    const contact = wheel.supportOn(groundNormal);
+    if (!inspection) {
+      advanceShells(drivePose, dx, contact);
+      wheel.applyPose(drivePose);
+    }
+
+    const lateral = inspection ? .73 : 0;
+    const far = inspection ? .70 : overhead ? 3.15 : 1.36;
+    const lift = inspection ? .62 : overhead ? 3.15 : .61;
+    follow.set(x + lateral, Math.max(y + lift, heightAt(x + lateral, z + far) + .23), z + far);
     if (!initialized) camera.position.copy(follow);
     else camera.position.lerp(follow, 1 - Math.exp(-8 * dt));
-    target.set(x, y + (overhead ? .06 : .235), z - (overhead ? .08 : .23));
+    target.set(x, y + (inspection ? .19 : overhead ? .06 : .235), z - (inspection || overhead ? .08 : .23));
     camera.lookAt(target);
     sky.position.copy(camera.position);
     initialized = true;
@@ -393,7 +333,8 @@ export async function createMarsScene(canvas, mapCanvas) {
   function reset() {
     lastX = SPAWN.x;
     lastZ = SPAWN.z;
-    wheel.spin.quaternion.setFromEuler(initialRoll);
+    drivePose = createJointPose();
+    wheel.applyPose(drivePose);
     initialized = false;
   }
   reset();
@@ -401,5 +342,9 @@ export async function createMarsScene(canvas, mapCanvas) {
   return {
     environment, draw, reset,
     setOverhead(value) { overhead = value; },
+    setInspection(pose) {
+      if (Boolean(inspection) !== Boolean(pose)) wheel.setInspection(Boolean(pose));
+      inspection = pose;
+    },
   };
 }

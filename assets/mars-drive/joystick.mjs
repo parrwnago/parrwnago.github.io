@@ -123,6 +123,7 @@ export function createJoystick({ pad, stick, onInput }) {
   }
 
   function onKeyDown(event) {
+    if (pad.getAttribute('aria-disabled') === 'true') return;
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
       return;
     }
@@ -143,6 +144,7 @@ export function createJoystick({ pad, stick, onInput }) {
   }
 
   pad.addEventListener('pointerdown', event => {
+    if (pad.getAttribute('aria-disabled') === 'true') return;
     if (pointer !== null || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     pointer = event.pointerId;
