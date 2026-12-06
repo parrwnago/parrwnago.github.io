@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drive the wheel on Mars — Yufeng Wang</title>
+  <meta name="description" content="Drive a model of the active spherical wheel across the Mars Yard terrain with a magnetic grid joystick.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#12181e">
+  <link rel="canonical" href="https://parrwnago.github.io/research/mars-drive.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/mars-drive/mars-drive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html">Yufeng Wang<span>Mechanical engineering · University of Pennsylvania</span></a><nav aria-label="Main navigation" class="primary-nav"><a aria-current="page" href="../index.html#work">Work</a><a href="../index.html#about">About</a><a href="../cv.html">CV</a><a href="mailto:paw023@engineering.upenn.edu">Email ↗</a></nav><div aria-label="Display preferences" class="display-controls" role="group"><button aria-label="Switch to light theme" class="theme-toggle" data-theme-toggle="" hidden="" title="Switch to light theme" type="button">
+<svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewbox="0 0 24 24" width="14">
+<g data-theme-icon="light"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></g>
+<path d="M20.4 14A9 9 0 0 1 10 3.6 9 9 0 1 0 20.4 14Z" data-theme-icon="dark"></path></svg><span data-theme-label="">Light</span></button><button aria-label="Decorative page motion" aria-pressed="false" class="motion-toggle" data-motion-toggle="" hidden="" type="button">Motion: <span data-motion-label="">off</span></button></div></div></header>
+<main class="shell mars-page" id="main">
+  <p class="breadcrumb"><a href="active-spherical-caster.html">← Active spherical wheel</a></p>
+  <header class="case-head mars-head">
+    <h1>Drive the wheel on Mars</h1>
+    <p class="case-intro">Steer the active spherical wheel across a 3D model of the ERC 2021 Mars Yard.</p>
+  </header>
+  <div class="mars-console">
+    <figure class="mars-viewport" aria-label="3D Mars Yard driving view">
+      <img id="mars-fallback" class="mars-fallback" src="../assets/images/active-caster-overview-20261012.webp" alt="CAD view of the active spherical wheel and its internal assembly" width="812" height="719">
+      <canvas class="mars-scene" id="mars-scene" aria-label="3D view of the spherical wheel and Mars Yard terrain" hidden></canvas>
+      <div class="mars-scene-overlay">
+        <output class="mars-status" id="drive-status" role="status" data-state="loading">Loading the 3D yard…</output>
+        <figure class="mars-map" hidden>
+          <canvas id="mars-minimap" width="136" height="136" aria-hidden="true"></canvas>
+          <figcaption>Yard map · N ↑</figcaption>
+        </figure>
+      </div>
+      <noscript><p class="mars-noscript">Enable JavaScript to drive the wheel.</p></noscript>
+    </figure>
+    <section class="mars-panel" aria-labelledby="drive-heading">
+      <h2 id="drive-heading">Magnetic grid joystick</h2>
+      <p class="mars-instructions" id="drive-help">Drag to steer. Use <kbd>WASD</kbd> or focus the grid for arrow keys. Release to brake.</p>
+      <div class="mars-pad" id="drive-pad" role="group" tabindex="-1" aria-disabled="true" aria-label="Two-axis drive joystick" aria-describedby="drive-help" data-direction="center">
+        <span class="mars-pad-ring" aria-hidden="true"></span>
+        <span class="mars-pad-direction mars-north" aria-hidden="true">N</span>
+        <span class="mars-pad-direction mars-east" aria-hidden="true">E</span>
+        <span class="mars-pad-direction mars-south" aria-hidden="true">S</span>
+        <span class="mars-pad-direction mars-west" aria-hidden="true">W</span>
+        <span class="mars-stick" id="drive-stick" aria-hidden="true"></span>
+      </div>
+      <div class="mars-tools">
+        <button type="button" id="drive-reset" disabled>Reset position</button>
+        <button type="button" id="drive-view" aria-pressed="false" disabled>Overhead view</button>
+      </div>
+      <dl class="mars-readout" aria-label="Drive telemetry">
+        <div><dt>Speed</dt><dd id="drive-speed">—</dd></div>
+        <div><dt>Distance</dt><dd id="drive-distance">—</dd></div>
+        <div class="mars-contact"><dt>Modeled contact</dt><dd id="drive-contact">—</dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="mars-context">
+    <p>The browser demo uses a simplified model of rolling, lean, and rock collisions. The <a href="active-spherical-caster.html#terrain">Gazebo research runs</a> use a detailed contact and balance controller.</p>
+    <p>Terrain adapted from the ERC 2021 Mars Yard model by Mars Society Polska, distributed by Fictionlab under the <a href="../assets/mars-drive/vendor/marsyard-LICENSE.txt">MIT License</a>.</p>
+  </div>
+</main>
+<footer class="site-footer mars-footer"><div class="shell footer-inner"><span>© 2026 Yufeng (Parra) Wang</span><span><a href="mailto:paw023@engineering.upenn.edu">Email</a>   /   <a href="https://github.com/parrwnago" rel="noopener noreferrer" target="_blank">GitHub</a>   /   Updated December 2026</span></div></footer>
+<script defer src="../script.js"></script>
+<script type="module" src="../assets/mars-drive/mars-drive.mjs"></script>
+</body>
+</html>

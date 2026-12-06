@@ -16,6 +16,12 @@ From this repository, run `python -m http.server 8000` and open `http://localhos
 
 The quadrotor project currently has no video; no illustrative reconstruction is included. The experimental trajectory figures are archived measurements and are not synchronized to the adjacent videos.
 
+## Mars driving demo
+
+Open `research/mars-drive.html` over HTTP. A WebGL 2 browser runs the demo locally without a backend.
+The renderer and controls are in `assets/mars-drive/`. The terrain asset is a 241 × 241 grid of little-endian int16 heights in millimeters, smoothed and sampled from the ERC 2021 Mars Yard TIFF distributed by [Leo Rover](https://github.com/LeoRover/leo_simulator-ros2/tree/ros2/leo_gz_worlds/models/marsyard2021_terrain). The shell binaries use the two SolidWorks shell meshes from the [wheel project](https://github.com/parrwnago/active-spherical-wheel/tree/41b8e2f/assets/cad/visuals), with a Y-up axis conversion.
+The demo uses a simplified driving model. The project page links to the Gazebo and MuJoCo research tools.
+
 ## Editing and publishing
 
 Edit the corresponding HTML file, test links locally, then commit and push to `main`. Keep `.nojekyll` and the existing GitHub Pages settings. Preserve image captions and the distinction between completed results and ongoing work.
