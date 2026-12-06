@@ -1,4 +1,4 @@
-import { createJoystick } from './joystick.mjs';
+import { createJoystick } from './joystick.mjs?v=ba70afe';
 import { createDriveState, stepDrive } from './drive-model.mjs';
 
 const pad = document.querySelector('#drive-pad');
@@ -35,7 +35,7 @@ function setReadout(state, support) {
 }
 
 try {
-  const { createMarsScene, SPAWN } = await import('./mars-scene.mjs');
+  const { createMarsScene, SPAWN } = await import('./mars-scene.mjs?v=ba70afe');
   const scene = await createMarsScene(canvas, minimap);
   let state = createDriveState(SPAWN);
   let previousTime = 0;
