@@ -1,0 +1,6 @@
+Terrain and rock/lava features are from the ERC 2021 Mars Yard model by Mars Society Polska, distributed by Leo Rover and Fictionlab with the included MIT license.
+Original terrain source: https://github.com/LeoRover/leo_simulator-ros2/tree/a8a134a339af32bc96d422b218809bb3a39832f4/leo_gz_worlds/models/marsyard2021_terrain
+Wheel geometry comes from the Active Spherical Wheel project. The two shells and carrier are the original CAD display meshes. The belt surfaces are the original simulator's analytic caps.
+Exported with export_native_assets.py. Coordinates are in meters, in the native Z-up frame.
+Terrain uses 500-by-500 little-endian float32 elevations, north-up, over 47 m square. Grid cells use the northwest-to-southeast diagonal in the native Gazebo collision mesh.
+Each mesh binary is little-endian: uint32 vertex count, uint32 index count, float32 xyz coordinates, then uint32 triangle indices. Welding merges identical source vertices only.
