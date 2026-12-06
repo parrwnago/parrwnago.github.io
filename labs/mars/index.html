@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-view-mode="recorded">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="native-gazebo-mode" content="recorded">
+  <meta name="description" content="Explore the Active Spherical Wheel on the ERC 2021 Mars Yard, with native Gazebo contact points and balance telemetry.">
+  <title>Native Mars Yard lab — Yufeng Wang</title>
+  <link rel="canonical" href="https://parrwnago.github.io/labs/mars/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="back-link" href="https://parrwnago.github.io/research/active-spherical-caster.html">← Active spherical wheel</a>
+      <p class="engine">Gazebo Harmonic / DART</p>
+      <h1>Mars Yard lab</h1>
+      <p class="recorded-only">Play a recorded run of the original Gazebo model across the ERC 2021 Mars Yard. Watch contact shift between shells and belts during a 0.50 m/s joystick run and after the command is released.</p>
+      <p class="live-only">Drive the original spherical-wheel model on the ERC 2021 Mars Yard with its native balance controller.</p>
+    </header>
+    <section class="console" aria-label="Mars Yard simulation view">
+      <figure class="view">
+        <canvas id="native-view" aria-label="Native Gazebo wheel poses and ground contacts on Mars Yard terrain" hidden></canvas>
+        <img id="stream" alt="Gazebo state of the spherical wheel on Mars Yard terrain" hidden>
+        <output id="view-fps" aria-label="Browser display frames per second" aria-live="off" hidden></output>
+        <p id="status" role="status" data-state="waiting">Loading the recorded Gazebo run…</p>
+        <figcaption>
+          <span><i class="mint" aria-hidden="true"></i>Gazebo solved contact</span>
+          <span><i class="pink" aria-hidden="true"></i>Observer estimate</span>
+          <span id="preview-key" hidden><i class="gold" aria-hidden="true"></i>Geometric preview (dashed near an edge)</span>
+        </figcaption>
+      </figure>
+      <div class="controls">
+        <h2 class="recorded-only">Recorded run</h2>
+        <div class="replay-settings recorded-only">
+          <label for="replay-time">Playback position</label>
+          <input id="replay-time" type="range" min="0" max="0" step="0.01" value="0" disabled>
+          <button type="button" id="play" disabled>Play</button>
+        </div>
+        <h2 class="live-only">Magnetic grid joystick</h2>
+        <p class="live-only" id="help">Drag to steer or use WASD. Focus the pad for arrow keys. Release to brake and hold position under balance control.</p>
+        <div id="pad" class="live-only" role="group" aria-label="Two-axis drive joystick" aria-describedby="help" aria-disabled="true" tabindex="-1" data-direction="center">
+          <div id="stick" aria-hidden="true"></div>
+          <div class="ring" aria-hidden="true"></div>
+        </div>
+        <div class="drive-settings live-only">
+          <label for="speed-target">Full-stick speed
+            <select id="speed-target" disabled>
+              <option value="0.5">0.50 m/s</option>
+              <option value="0.8">0.80 m/s</option>
+            </select>
+          </label>
+          <button type="button" id="reset" disabled>Reset position</button>
+        </div>
+        <dl>
+          <div><dt>Speed</dt><dd id="speed">—</dd></div>
+          <div><dt>Platform tilt</dt><dd id="tilt">—</dd></div>
+          <div><dt>Loaded supports</dt><dd id="patches">—</dd></div>
+          <div><dt>Simulation time</dt><dd id="simtime">—</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="lab-notes recorded-only" aria-label="Live simulator access">
+      <p>Live joystick control requires the native Gazebo service. Run it locally with the setup guide, then open the simulator on your computer.</p>
+      <div class="lab-links">
+        <a href="https://github.com/parrwnago/parrwnago.github.io/tree/main/labs/mars/service">Native simulator setup ↗</a>
+        <a href="http://127.0.0.1:8769/">Open local simulator ↗</a>
+        <a href="https://github.com/parrwnago/active-spherical-wheel/tree/6a77e73836cc18e11b989b1f14ef311fe43c138e">Original model and research ↗</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./viewer.mjs"></script>
+</body>
+</html>
